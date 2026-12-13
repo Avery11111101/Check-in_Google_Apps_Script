@@ -347,22 +347,20 @@ describe('Challenger 2: Clean Design System Tokens (Zero 48px Blur, Neon Gradien
     });
   });
 
-  test('Shadow Design Tokens: --shadow-1 and --shadow-2 must be crisp (<= 16px blur radius)', () => {
-    const rootBlock = cssContent.match(/:root\s*\{([\s\S]*?)\}/)[1];
+  test('Shadow & Radius Design Tokens: --shadow-1 and --shadow-2 must be none, and zero non-zero border-radius', () => {
+    const rootBlock = cssContent.match(/:root\s*\{([\s\S]*?):root\[data-theme="dark"\]/)[1];
     const darkBlock = cssContent.match(/:root\[data-theme="dark"\]\s*\{([\s\S]*?)\}/)[1];
 
-    const shadow2Light = rootBlock.match(/--shadow-2\s*:\s*([^;]+);/)[1];
-    const shadow2Dark = darkBlock.match(/--shadow-2\s*:\s*([^;]+);/)[1];
+    const shadow1Light = rootBlock.match(/--shadow-1\s*:\s*([^;]+);/)[1].trim();
+    const shadow2Light = rootBlock.match(/--shadow-2\s*:\s*([^;]+);/)[1].trim();
+    const shadow1Dark = darkBlock.match(/--shadow-1\s*:\s*([^;]+);/)[1].trim();
+    const shadow2Dark = darkBlock.match(/--shadow-2\s*:\s*([^;]+);/)[1].trim();
 
-    assert.ok(shadow2Light.includes('12px'), `Light --shadow-2 must have 12px blur radius (got ${shadow2Light})`);
-    assert.ok(shadow2Dark.includes('16px'), `Dark --shadow-2 must have 16px blur radius (got ${shadow2Dark})`);
-
-    // Verify neither shadow exceeds 16px blur
-    [shadow2Light, shadow2Dark].forEach(sh => {
-      const pxValues = [...sh.matchAll(/(\d+)px/g)].map(m => parseInt(m[1], 10));
-      const maxPx = Math.max(...pxValues);
-      assert.ok(maxPx <= 16, `Shadow blur radius must be <= 16px (found ${maxPx}px in ${sh})`);
-    });
+    assert.strictEqual(shadow1Light, 'none', `Light --shadow-1 must be none (got ${shadow1Light})`);
+    assert.strictEqual(shadow2Light, 'none', `Light --shadow-2 must be none (got ${shadow2Light})`);
+    assert.strictEqual(shadow1Dark, 'none', `Dark --shadow-1 must be none (got ${shadow1Dark})`);
+    assert.strictEqual(shadow2Dark, 'none', `Dark --shadow-2 must be none (got ${shadow2Dark})`);
+    assert.strictEqual(/border-radius:\s*[1-9]/.test(cssContent), false, 'No non-zero border-radius allowed in app.css.html');
   });
 
   test('High-Contrast Borders: 1px crisp borders defined for both light and dark themes', () => {

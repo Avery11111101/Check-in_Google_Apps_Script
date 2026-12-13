@@ -12,14 +12,12 @@ describe('Tier 1: [R6] Classic Clean Styling Tokens & Mobile Adaptation', () => 
     assert.ok(fs.existsSync(cssPath), 'app.css.html must exist');
     const css = fs.readFileSync(cssPath, 'utf8');
 
-    // Verify --shadow-2 has been reduced from 48px heavy deep shadow
-    assert.ok(
-      !css.includes('--shadow-2: 0 16px 48px') && !css.includes('--shadow-2: 0 20px 48px'),
-      '--shadow-2 must not contain heavy 48px blur spread'
-    );
+    // Verify --shadow-1 and --shadow-2 are disabled (flat architectural UI, zero shadows)
+    assert.match(css, /--shadow-1:\s*none;/, '--shadow-1 must be none');
+    assert.match(css, /--shadow-2:\s*none;/, '--shadow-2 must be none');
 
-    // Verify --shadow-2 is refined (4px-16px)
-    assert.match(css, /--shadow-2:\s*0\s+4px\s+(?:12px|16px)/, '--shadow-2 should use refined 4px-16px shadow');
+    // Verify zero border-radius (sharp corners, no rounded boxes)
+    assert.strictEqual(/border-radius:\s*[1-9]/.test(css), false, 'No non-zero border-radius allowed');
 
     // Verify crisp 1px borders are used on surface cards
     assert.match(css, /border:\s*1px\s+solid\s+var\(--border\)/, 'Cards must use 1px solid var(--border)');

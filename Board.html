@@ -32,14 +32,15 @@
       <div class="topbar">
         <div>
           <div class="title">即時簽到看板</div>
-          <div class="subtitle">未簽到 / 已簽到 / 已簽退（依分組排列）</div>
         </div>
         <div class="topActions">
           <div id="topNav"></div>
           <div id="themeToggleHost"></div>
           <label class="badge boardAnimToggle" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font:inherit">
-            <input type="checkbox" id="chkBoardTransition" checked>
+            <input type="checkbox" switch id="chkBoardTransition" checked>
             <span>變更提示</span>
+            <button type="button" class="toggletipBtn" interestfor="tipBoardTransition" popovertarget="tipBoardTransition" popovertargetaction="show" aria-label="變更提示說明">?</button>
+            <div id="tipBoardTransition" popover="hint" class="toggletip">開啟後名單異動時會顯示即時提示卡；此設定僅存於本機並覆寫後台預設。</div>
           </label>
           <div class="badge mono" id="eventBadge"></div>
           <div class="badge mono" id="pollBadge"></div>
@@ -49,18 +50,23 @@
       <div class="grid" style="grid-template-columns: 1fr;">
         <div class="card">
           <div class="boardToolbar field">
-            <label for="boardEventSelect">選擇活動</label>
+            <div style="display:flex;align-items:center;gap:4px">
+              <label for="boardEventSelect" style="margin:0">選擇活動</label>
+              <button type="button" class="toggletipBtn" interestfor="tipBoardQr" popovertarget="tipBoardQr" popovertargetaction="show" aria-label="看板與驗證碼說明">?</button>
+              <div id="tipBoardQr" popover="hint" class="toggletip">掃描畫面右下角 QR 即可簽到；QR 下方為簽到用 6 位驗證碼（與管理頁「看板授權碼」不同）。</div>
+            </div>
             <select id="boardEventSelect"><option value="">載入中…</option></select>
           </div>
 
-          <div class="hint boardQrHeroHint" style="margin-top:10px">簽到請掃描畫面<strong>固定角落</strong>之 QR（看板授權後會顯示；QR 下方為<strong>簽到用 6 位驗證碼</strong>，與管理頁「產生看板授權碼」不同）。</div>
-
           <div id="stats" class="statsBar">
-            <span class="clickable-stat" data-filter="ALL" title="點擊顯示全部狀態">應到 <strong id="effectiveTotal">0</strong></span>
-            <span>／</span><span class="clickable-stat" data-filter="IN" title="點擊只看已簽到">實到 <strong id="signedCount">0</strong></span>
-            <span>／</span><span class="clickable-stat" data-filter="NOT_YET" title="點擊只看未簽到">未簽 <strong id="notYetCount">0</strong></span>
-            <span>／</span><span class="clickable-stat" data-filter="OUT" title="點擊只看已簽退">已簽退 <strong id="signedOutCount">0</strong></span>
-            <span>（出席率 <strong id="attendanceRate">0%</strong>，以目前在場計）</span>
+            <span class="clickable-stat" data-filter="ALL" title="顯示全部狀態">應到 <strong id="effectiveTotal">0</strong></span>
+            <span>／</span><span class="clickable-stat" data-filter="IN" title="只看已簽到">實到 <strong id="signedCount">0</strong></span>
+            <span>／</span><span class="clickable-stat" data-filter="NOT_YET" title="只看未簽到">未簽 <strong id="notYetCount">0</strong></span>
+            <span>／</span><span class="clickable-stat" data-filter="OUT" title="只看已簽退">已簽退 <strong id="signedOutCount">0</strong></span>
+            <span>｜ 出席率 <strong id="attendanceRate">0%</strong>
+              <button type="button" class="toggletipBtn" interestfor="tipRate" popovertarget="tipRate" popovertargetaction="show" aria-label="出席率計算方式">?</button>
+              <div id="tipRate" popover="hint" class="toggletip">以目前在場（已簽到）人數除以應到人數計算。</div>
+            </span>
             <span class="badge mono" id="updatedAt"></span>
           </div>
 
@@ -94,9 +100,11 @@
 
     <div id="boardPairModal" class="boardPairModal" role="dialog" aria-modal="true" aria-labelledby="boardPairModalTitle">
       <div class="boardPairModal__card">
-        <h2 id="boardPairModalTitle" class="boardPairModal__title">看板授權</h2>
-        <p class="hint boardPairModal__text">此活動已設定現場簽到驗證碼。請向管理員索取<strong>看板 6 位一次性授權碼</strong>（管理頁「產生看板授權碼」），輸入後即會顯示名單與角落簽到 QR（QR 下方另有<strong>簽到用驗證碼</strong>）。</p>
-        <input id="boardPairInput" class="boardPairModal__input mono" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="6 位數字">
+        <h2 id="boardPairModalTitle" class="boardPairModal__title">看板授權
+          <button type="button" class="toggletipBtn" interestfor="tipPairModal" popovertarget="tipPairModal" popovertargetaction="show" aria-label="看板授權說明">?</button>
+          <div id="tipPairModal" popover="hint" class="toggletip">請向管理員索取管理頁「產生看板授權碼」之 6 位一次性數字，驗證後即會顯示名單與角落簽到 QR。</div>
+        </h2>
+        <input id="boardPairInput" class="boardPairModal__input mono" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="請輸入 6 位看板授權碼">
         <div id="boardPairModalErr" class="banner-error" style="display:none;margin-top:10px" role="alert"></div>
         <div class="row boardPairModal__actions">
           <button type="button" id="boardPairSubmit">確認</button>

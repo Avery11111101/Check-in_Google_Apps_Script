@@ -33,7 +33,6 @@
       <div class="topbar">
         <div>
           <div class="title">快速簽到</div>
-          <div class="subtitle">選定姓名後，點擊「確認簽到」即可完成</div>
         </div>
         <div class="topActions">
           <div id="topNav"></div>
@@ -64,9 +63,12 @@
         </div>
 
         <div class="field" id="checkinCodeWrap">
-          <label for="checkinCode">現場簽到驗證碼（6 位數字）</label>
-          <input type="text" id="checkinCode" class="mono" inputmode="numeric" maxlength="6" placeholder="請輸入 6 位驗證碼" autocomplete="one-time-code" style="max-width:220px;letter-spacing:0.12em;font-size:1.05rem">
-          <div id="checkinCodeHint" class="hint">若活動有設定驗證碼則必填；未設定之活動可留空。</div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="checkinCode" style="margin:0">現場驗證碼</label>
+            <button type="button" class="toggletipBtn" interestfor="tipCheckinCode" popovertarget="tipCheckinCode" popovertargetaction="show" aria-label="現場驗證碼說明">?</button>
+            <div id="tipCheckinCode" popover="hint" class="toggletip">僅於活動啟用現場驗證碼時必填（6 位數字）；未啟用時可留空。</div>
+          </div>
+          <input type="text" id="checkinCode" class="mono" inputmode="numeric" maxlength="6" placeholder="6 位數字" autocomplete="one-time-code" style="max-width:220px;letter-spacing:0.12em;font-size:1.05rem">
         </div>
 
         <!-- 動態個人密碼輸入框（若活動啟用 requirePassword） -->
@@ -75,7 +77,10 @@
             <label for="personPassword" id="personPasswordLabel">個人簽到密碼</label>
             <button type="button" id="btnOpenChangePwd" class="secondary" style="display:none;padding:2px 8px;font-size:12px;min-height:28px">變更密碼</button>
           </div>
-          <input type="password" id="personPassword" placeholder="請輸入個人密碼" autocomplete="current-password" style="max-width:280px">
+          <div class="pwdWrap">
+            <input type="password" id="personPassword" placeholder="請輸入個人密碼" autocomplete="current-password">
+            <button type="button" id="btnTogglePersonPwd" class="btnPwdToggle" aria-pressed="false" aria-label="顯示或隱藏密碼">顯示</button>
+          </div>
           <div id="personPasswordHint" class="hint"></div>
         </div>
 
@@ -93,6 +98,7 @@
           <button type="button" id="btnSubmitCheckin" class="btnCheckinSubmit in">
             <span id="btnSubmitText">確認簽到</span>
           </button>
+          <div id="submitGateReason" class="gateReason" role="status" aria-live="polite"></div>
           <div id="submitStatusHint" class="submitStatusHint" role="status" aria-live="polite" style="display:none"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
             <div class="pill" style="font-size:12px"><span class="dot ok" id="actionDot"></span><span id="actionText">即將簽到</span></div>
@@ -133,12 +139,26 @@
           <input type="text" id="pwdPersonName" readonly class="mono" style="background:var(--surface2)">
         </div>
         <div class="field" id="oldPwdWrap">
-          <label for="inputOldPwd">目前密碼（若尚未設定可留空）</label>
-          <input type="password" id="inputOldPwd" placeholder="請輸入舊密碼">
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="inputOldPwd" style="margin:0">目前密碼</label>
+            <button type="button" class="toggletipBtn" interestfor="tipOldPwd" popovertarget="tipOldPwd" popovertargetaction="show" aria-label="目前密碼說明">?</button>
+            <div id="tipOldPwd" popover="hint" class="toggletip">若尚未設定過密碼可留空。</div>
+          </div>
+          <div class="pwdWrap">
+            <input type="password" id="inputOldPwd" placeholder="請輸入舊密碼">
+            <button type="button" id="btnToggleOldPwd" class="btnPwdToggle" aria-pressed="false" aria-label="顯示或隱藏舊密碼">顯示</button>
+          </div>
         </div>
         <div class="field">
-          <label for="inputNewPwd">新密碼（4 至 50 字元）</label>
-          <input type="password" id="inputNewPwd" placeholder="請輸入新密碼">
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="inputNewPwd" style="margin:0">新密碼</label>
+            <button type="button" class="toggletipBtn" interestfor="tipNewPwd" popovertarget="tipNewPwd" popovertargetaction="show" aria-label="新密碼格式說明">?</button>
+            <div id="tipNewPwd" popover="hint" class="toggletip">長度須為 4 至 50 個字元。</div>
+          </div>
+          <div class="pwdWrap">
+            <input type="password" id="inputNewPwd" placeholder="請輸入新密碼">
+            <button type="button" id="btnToggleNewPwd" class="btnPwdToggle" aria-pressed="false" aria-label="顯示或隱藏新密碼">顯示</button>
+          </div>
         </div>
         <div class="field">
           <label for="inputNewPwdConfirm">確認新密碼</label>
@@ -472,6 +492,19 @@
         if (outEl) outEl.disabled = block;
         if (subBtn) {
           subBtn.disabled = block;
+        }
+        var reasonEl = $('#submitGateReason');
+        if (reasonEl) {
+          if (gatedOff) {
+            reasonEl.textContent = '目前活動尚未開放簽到';
+            reasonEl.style.display = 'block';
+          } else if (gatedCode) {
+            reasonEl.textContent = '請先輸入 6 位現場驗證碼';
+            reasonEl.style.display = 'block';
+          } else {
+            reasonEl.textContent = '';
+            reasonEl.style.display = 'none';
+          }
         }
       }
 
@@ -968,6 +1001,9 @@
       $('#btnCloseChangePwd').addEventListener('click', closeChangePasswordModal);
       $('#btnCancelChangePwd').addEventListener('click', closeChangePasswordModal);
       $('#btnSubmitChangePwd').addEventListener('click', submitChangePassword);
+      bindPasswordToggle($('#personPassword'), $('#btnTogglePersonPwd'));
+      bindPasswordToggle($('#inputOldPwd'), $('#btnToggleOldPwd'));
+      bindPasswordToggle($('#inputNewPwd'), $('#btnToggleNewPwd'));
 
       $('#eventSelect').addEventListener('change', async () => {
         $('#personSearch').value = '';

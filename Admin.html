@@ -32,7 +32,6 @@
       <div class="topbar">
         <div>
           <div class="title">管理</div>
-          <div class="subtitle">活動設定與階層名冊管理</div>
         </div>
         <div class="topActions">
           <div id="topNav"></div>
@@ -69,7 +68,7 @@
             </div>
 
             <!-- 單筆新增 -->
-            <div class="field" style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border)">
+            <div class="field" style="background:var(--surface2);padding:12px;border-radius:0;border:1px solid var(--border)">
               <label style="font-weight:700">單筆新增成員</label>
               <div class="row" style="width:100%;margin-top:6px">
                 <input id="personName" placeholder="姓名（必填）" style="flex:1;min-width:130px">
@@ -145,25 +144,34 @@
             </div>
 
             <!-- 活動密碼驗證設定 -->
-            <div class="field" id="eventPasswordSettingsWrap" style="background:var(--surface2);padding:12px;border-radius:8px;border:1px solid var(--border)">
+            <div class="field" id="eventPasswordSettingsWrap" style="background:var(--surface2);padding:12px;border-radius:0;border:1px solid var(--border)">
               <label style="font-weight:700;margin-bottom:6px">活動個人密碼安全機制</label>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
                 <label class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
-                  <input type="checkbox" id="chkEventRequirePwd">
-                  <span><strong>啟用個人密碼驗證</strong>（成員簽到時須輸入個人專屬密碼）</span>
+                  <input type="checkbox" switch id="chkEventRequirePwd">
+                  <span><strong>啟用個人密碼驗證</strong></span>
+                  <button type="button" class="toggletipBtn" interestfor="tipEventRequirePwd" popovertarget="tipEventRequirePwd" popovertargetaction="show" aria-label="個人密碼驗證說明">?</button>
+                  <div id="tipEventRequirePwd" popover="hint" class="toggletip">開啟後，成員簽到與簽退時須輸入個人專屬密碼。</div>
                 </label>
-                <label class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
-                  <input type="checkbox" id="chkEventAllowChangePwd">
-                  <span><strong>允許成員自行變更密碼</strong>（在活動開放簽到期間可自行修改）</span>
+                <label id="lblEventAllowChangePwd" class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" switch id="chkEventAllowChangePwd">
+                  <span><strong>允許成員自行變更密碼</strong></span>
+                  <button type="button" class="toggletipBtn" interestfor="tipEventAllowChangePwd" popovertarget="tipEventAllowChangePwd" popovertargetaction="show" aria-label="自行變更密碼說明">?</button>
+                  <div id="tipEventAllowChangePwd" popover="hint" class="toggletip">須先啟用「個人密碼驗證」；開放簽到期間成員可於簽到頁自行修改密碼。</div>
                 </label>
                 <div class="row" style="margin-top:6px">
                   <button type="button" id="btnSaveEventPwdSettings" class="secondary" style="font-size:13px;padding:6px 12px">儲存密碼設定</button>
+                  <span class="dirtyTag" id="dirtyEventPwdTag">● 未儲存</span>
                 </div>
               </div>
             </div>
 
             <div class="field">
-              <label>QR Code 連結</label>
+              <div style="display:flex;align-items:center;gap:4px">
+                <label style="margin:0">QR Code 連結</label>
+                <button type="button" class="toggletipBtn" interestfor="tipAdminQr" popovertarget="tipAdminQr" popovertargetaction="show" aria-label="QR Code 說明">?</button>
+                <div id="tipAdminQr" popover="hint" class="toggletip">下方 QR 與連結對應目前所選活動；投影或大圖請使用即時看板頁。</div>
+              </div>
               <div class="copyRow">
                 <input id="qrLink" class="mono copyRow__input" readonly>
                 <button type="button" id="btnCopyQrLink" class="secondary">複製</button>
@@ -171,16 +179,18 @@
               <div id="adminQrHost" class="qrBox qrBox--admin" aria-hidden="true"></div>
               <div id="adminCurrentCodeHost" style="margin-top:10px"></div>
               <div id="adminQrCountdown" class="hint" style="margin-top:8px;text-align:center" aria-live="polite"></div>
-              <div class="hint">下方 QR 與連結相同；投影或大圖請至看板頁。</div>
             </div>
 
             <div class="field">
-              <label>活動雲端資料夾（Drive）</label>
+              <div style="display:flex;align-items:center;gap:4px">
+                <label style="margin:0">活動雲端資料夾（Drive）</label>
+                <button type="button" class="toggletipBtn" interestfor="tipDriveFolder" popovertarget="tipDriveFolder" popovertargetaction="show" aria-label="雲端資料夾說明">?</button>
+                <div id="tipDriveFolder" popover="hint" class="toggletip">所有活動子資料夾與附件皆位於「電子簽到」根目錄下，命名格式為 電子簽到_{活動名稱}_{時間戳}。</div>
+              </div>
               <div class="copyRow">
                 <input id="eventFolderUrl" class="mono copyRow__input" readonly>
                 <button type="button" id="btnCopyFolderUrl" class="secondary">複製</button>
               </div>
-              <div class="hint">所有活動子資料夾與附件皆在腳本設定的「電子簽到」根資料夾下；格式為 <span class="mono">電子簽到_{活動名稱}_{時間戳}</span>。</div>
             </div>
 
             <div class="field">
@@ -204,8 +214,12 @@
                 <button type="button" id="btnGenCheckinToken" class="secondary">產生／重設驗證碼</button>
                 <button type="button" id="btnClearCheckinToken" class="secondary">清除驗證碼</button>
               </div>
-              <div id="tokenRotateWrap" class="field" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)">
-                <label for="tokenRotateSelect">驗證碼自動變更週期（降低離場後仍記得舊碼簽到）</label>
+              <div id="tokenRotateWrap" class="field" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+                <div style="display:flex;align-items:center;gap:4px">
+                  <label for="tokenRotateSelect" style="margin:0">驗證碼自動變更週期</label>
+                  <button type="button" class="toggletipBtn" interestfor="tipTokenRotate" popovertarget="tipTokenRotate" popovertargetaction="show" aria-label="驗證碼變更週期說明">?</button>
+                  <div id="tipTokenRotate" popover="hint" class="toggletip">定時自動輪替 6 位現場驗證碼，防止已離場者繼續使用舊碼簽到。</div>
+                </div>
                 <div class="row" style="width:100%;flex-wrap:wrap;gap:8px;align-items:center">
                   <select id="tokenRotateSelect" style="flex:1;min-width:200px">
                     <option value="0">不自動變更（僅手動重設時換密鑰）</option>
@@ -218,6 +232,7 @@
                   </select>
                   <input id="tokenRotateCustom" type="number" min="30" step="1" placeholder="秒數" style="width:100px;display:none" aria-label="自訂週期秒數">
                   <button type="button" id="btnSaveTokenRotate" class="secondary">儲存週期</button>
+                  <span class="dirtyTag" id="dirtyTokenRotateTag">● 未儲存</span>
                 </div>
                 <div id="tokenRotateStatus" class="hint" style="margin-top:8px">請先選擇活動。</div>
               </div>
@@ -267,11 +282,12 @@
             <h2>看板顯示偏好</h2>
             <div class="field">
               <label class="row checkboxRow" style="align-items:center;gap:10px;cursor:pointer">
-                <input type="checkbox" id="chkBoardTransitionDefault">
+                <input type="checkbox" switch id="chkBoardTransitionDefault">
                 <span>名單變更時於看板<strong>中央顯示提示</strong>（全域預設）</span>
               </label>
               <div class="row" style="margin-top:10px">
                 <button type="button" id="btnSaveBoardTransition">儲存全域預設</button>
+                <span class="dirtyTag" id="dirtyBoardTransitionTag">● 未儲存</span>
               </div>
             </div>
           </div>
@@ -293,22 +309,29 @@
           <input type="text" id="createEventName" placeholder="例如：2026 年度大會簽到" autofocus>
         </div>
         <div class="field">
-          <label for="createEventSource">沿用歷史活動名單與分組（選填）</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="createEventSource" style="margin:0">沿用歷史活動名單與分組（選填）</label>
+            <button type="button" class="toggletipBtn" interestfor="tipCreateEventSource" popovertarget="tipCreateEventSource" popovertargetaction="show" aria-label="沿用名單說明">?</button>
+            <div id="tipCreateEventSource" popover="hint" class="toggletip">選取歷史活動將自動複製其分組架構與人員名冊，節省重新設定時間。</div>
+          </div>
           <select id="createEventSource">
             <option value="">不沿用（全新空白名單）</option>
           </select>
-          <div class="hint">選取歷史活動將自動複製其分組架構與人員名冊，大幅節省設定時間。</div>
         </div>
         <div class="field" style="margin-top:14px">
           <label style="font-weight:700">安全與密碼設定</label>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
             <label class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="createEventRequirePwd">
-              <span>啟用個人密碼驗證（簽到時需輸入密碼）</span>
+              <input type="checkbox" switch id="createEventRequirePwd">
+              <span>啟用個人密碼驗證</span>
+              <button type="button" class="toggletipBtn" interestfor="tipCreateRequirePwd" popovertarget="tipCreateRequirePwd" popovertargetaction="show" aria-label="啟用密碼驗證說明">?</button>
+              <div id="tipCreateRequirePwd" popover="hint" class="toggletip">開啟後，成員簽到時須輸入個人密碼。</div>
             </label>
-            <label class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="createEventAllowChangePwd">
-              <span>允許成員於活動期間自行變更密碼</span>
+            <label id="lblCreateAllowChangePwd" class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
+              <input type="checkbox" switch id="createEventAllowChangePwd">
+              <span>允許成員自行變更密碼</span>
+              <button type="button" class="toggletipBtn" interestfor="tipCreateAllowChangePwd" popovertarget="tipCreateAllowChangePwd" popovertargetaction="show" aria-label="自行變更密碼說明">?</button>
+              <div id="tipCreateAllowChangePwd" popover="hint" class="toggletip">須先啟用「個人密碼驗證」；成員於活動期間可自行改密。</div>
             </label>
           </div>
         </div>
@@ -329,16 +352,19 @@
         </div>
         <div class="field">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <label for="importArchiveSelect" style="margin-bottom:0;font-weight:700">選取雲端封存試算表</label>
+            <div style="display:flex;align-items:center;gap:4px">
+              <label for="importArchiveSelect" style="margin-bottom:0;font-weight:700">選取雲端封存試算表</label>
+              <button type="button" class="toggletipBtn" interestfor="tipImportArchive" popovertarget="tipImportArchive" popovertargetaction="show" aria-label="封存掃描範圍說明">?</button>
+              <div id="tipImportArchive" popover="hint" class="toggletip">系統會自動掃描「電子簽到_系統」目錄下的所有封存活動與歷史版本試算表。</div>
+            </div>
             <button type="button" id="btnRefreshArchives" class="secondary" style="padding:2px 8px;font-size:12px">🔄 重新掃描雲端</button>
           </div>
           <select id="importArchiveSelect">
             <option value="">載入中…</option>
           </select>
-          <div class="hint">系統自動掃描「電子簽到_系統」目錄下的所有封存活動與歷史版本試算表（相容任意時間戳後綴）。</div>
         </div>
 
-        <div id="importArchiveDetails" style="display:none;background:var(--surface2);padding:14px;border-radius:8px;border:1px solid var(--border);margin-top:12px">
+        <div id="importArchiveDetails" style="display:none;background:var(--surface2);padding:14px;border-radius:0;border:1px solid var(--border);margin-top:12px">
           <div class="field" style="margin-top:0">
             <label for="importArchiveEventName">活動名稱（可自由調整）</label>
             <input type="text" id="importArchiveEventName" placeholder="活動名稱">
@@ -392,14 +418,16 @@
 行政部,第1組,王大明,Pass123
 行政部,第1組,李小花,
 業務部,業務一組,張三,Secret888"></textarea>
-          <div class="hint" style="margin-top:6px">
-            格式說明：每行一筆。<br>
-            • 階層路徑：<strong>分類路徑,姓名,個人密碼</strong>（如：<code>行政處/資訊科/系統組,王大明,Pass123</code>）<br>
-            • 四欄位：<strong>主類別,子類別,姓名,個人密碼</strong>（密碼可留空）<br>
-            • 兩欄位：<strong>子類別,姓名</strong><br>
-            • 單欄位：<strong>姓名</strong><br>
-            ※ 提示：可直接開啟雲端硬碟封存試算表的「活動匯入名冊」複製貼入此處！首行表頭自動略過。
-          </div>
+          <details class="infoDisclosure">
+            <summary>查看支援格式說明（CSV / 貼上資料）</summary>
+            <div>
+              每行一筆，支援逗號、分號或 Tab 分隔（首行表頭自動略過）：<br>
+              • 階層路徑：<strong>分類路徑,姓名,個人密碼</strong>（如：<code>行政處/資訊科/系統組,王大明,Pass123</code>）<br>
+              • 四欄位：<strong>主類別,子類別,姓名,個人密碼</strong>（密碼可留空）<br>
+              • 兩欄位：<strong>子類別,姓名</strong>　｜　單欄位：<strong>姓名</strong><br>
+              • 可直接複製雲端封存試算表的「活動匯入名冊」分頁貼入。
+            </div>
+          </details>
         </div>
         <div id="batchImportErr" class="banner-error" style="display:none;margin-top:10px" role="alert"></div>
         <div class="row" style="margin-top:16px;justify-content:flex-end">
@@ -421,14 +449,21 @@
           <input type="text" id="createGroupName" placeholder="例如：行政處、資訊科、第一小隊" autofocus>
         </div>
         <div class="field">
-          <label for="createGroupParent">上層所屬分類（選填）</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="createGroupParent" style="margin:0">上層所屬分類（選填）</label>
+            <button type="button" class="toggletipBtn" interestfor="tipCreateGroupParent" popovertarget="tipCreateGroupParent" popovertargetaction="show" aria-label="階層分類說明">?</button>
+            <div id="tipCreateGroupParent" popover="hint" class="toggletip">可選擇任意層級作為父分類，支援處 &gt; 科 &gt; 組 &gt; 小隊等無限層級階層。</div>
+          </div>
           <select id="createGroupParent">
             <option value="">無（設為最頂層根分類）</option>
           </select>
-          <div class="hint">可選擇任意層級作為父分類，支援處 > 科 > 組 > 小隊等無限層級階層。</div>
         </div>
         <div class="field">
-          <label for="createGroupSort">排序權重（數字愈小愈前）</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="createGroupSort" style="margin:0">排序權重</label>
+            <button type="button" class="toggletipBtn" interestfor="tipCreateGroupSort" popovertarget="tipCreateGroupSort" popovertargetaction="show" aria-label="排序權重說明">?</button>
+            <div id="tipCreateGroupSort" popover="hint" class="toggletip">數字愈小排序愈前面。</div>
+          </div>
           <input type="number" id="createGroupSort" value="0" min="0" step="1">
         </div>
         <div id="createGroupErr" class="banner-error" style="display:none;margin-top:10px" role="alert"></div>
@@ -457,12 +492,18 @@
         </div>
         <div class="field">
           <label class="row checkboxRow" style="align-items:center;gap:8px;cursor:pointer">
-            <input type="checkbox" id="editPersonEnabled">
-            <span>人員啟用狀態（取消勾選即停用簽到）</span>
+            <input type="checkbox" switch id="editPersonEnabled">
+            <span>人員啟用狀態</span>
+            <button type="button" class="toggletipBtn" interestfor="tipEditPersonEnabled" popovertarget="tipEditPersonEnabled" popovertargetaction="show" aria-label="停用簽到說明">?</button>
+            <div id="tipEditPersonEnabled" popover="hint" class="toggletip">關閉後該成員將停用簽到功能。</div>
           </label>
         </div>
         <div class="field">
-          <label for="editPersonSort">排序權重（數字愈小愈前）</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="editPersonSort" style="margin:0">排序權重</label>
+            <button type="button" class="toggletipBtn" interestfor="tipEditPersonSort" popovertarget="tipEditPersonSort" popovertargetaction="show" aria-label="排序權重說明">?</button>
+            <div id="tipEditPersonSort" popover="hint" class="toggletip">數字愈小排序愈前面。</div>
+          </div>
           <input type="number" id="editPersonSort" min="0" step="1">
         </div>
         <div id="editPersonErr" class="banner-error" style="display:none;margin-top:10px" role="alert"></div>
@@ -486,7 +527,11 @@
           <input type="text" id="resetPwdPersonName" readonly class="mono" style="background:var(--surface2)">
         </div>
         <div class="field">
-          <label for="resetPwdNew">新密碼（留空送出則為「清除密碼」，人員下次簽到可重新設定）</label>
+          <div style="display:flex;align-items:center;gap:4px">
+            <label for="resetPwdNew" style="margin:0">新密碼</label>
+            <button type="button" class="toggletipBtn" interestfor="tipResetPwd" popovertarget="tipResetPwd" popovertargetaction="show" aria-label="清除密碼說明">?</button>
+            <div id="tipResetPwd" popover="hint" class="toggletip">留空送出即為「清除密碼」，人員下次簽到可自行重新設定。</div>
+          </div>
           <input type="password" id="resetPwdNew" placeholder="輸入新密碼或留空以清除">
         </div>
         <div id="resetPwdErr" class="banner-error" style="display:none;margin-top:10px" role="alert"></div>
@@ -2094,14 +2139,72 @@
         } catch (_e) {}
       }
 
+      function syncPasswordSwitchDependencies(){
+        var req = $('#chkEventRequirePwd');
+        var allow = $('#chkEventAllowChangePwd');
+        var lbl = $('#lblEventAllowChangePwd');
+        if (req && allow) {
+          allow.disabled = !req.checked;
+          if (!req.checked) allow.checked = false;
+          if (lbl) lbl.classList.toggle('is-dependent-disabled', !req.checked);
+        }
+        var creq = $('#createEventRequirePwd');
+        var callow = $('#createEventAllowChangePwd');
+        var clbl = $('#lblCreateAllowChangePwd');
+        if (creq && callow) {
+          callow.disabled = !creq.checked;
+          if (!creq.checked) callow.checked = false;
+          if (clbl) clbl.classList.toggle('is-dependent-disabled', !creq.checked);
+        }
+      }
+
+      function setButtonDirty(btnSel, isDirty){
+        var btn = $(btnSel);
+        if (!btn) return;
+        btn.classList.toggle('is-dirty', !!isDirty);
+        if (btn.parentElement) btn.parentElement.classList.toggle('is-dirty-wrap', !!isDirty);
+      }
+
+      function initOptionAffordances(){
+        syncPasswordSwitchDependencies();
+        ['#chkEventRequirePwd', '#chkEventAllowChangePwd'].forEach(function(sel){
+          var el = $(sel);
+          if (el) el.addEventListener('change', function(){
+            syncPasswordSwitchDependencies();
+            setButtonDirty('#btnSaveEventPwdSettings', true);
+          });
+        });
+        var creq = $('#createEventRequirePwd');
+        if (creq) creq.addEventListener('change', syncPasswordSwitchDependencies);
+
+        ['#tokenRotateSelect', '#tokenRotateCustom'].forEach(function(sel){
+          var el = $(sel);
+          if (el) el.addEventListener('change', function(){ setButtonDirty('#btnSaveTokenRotate', true); });
+        });
+        var chkBoard = $('#chkBoardTransitionDefault');
+        if (chkBoard) chkBoard.addEventListener('change', function(){ setButtonDirty('#btnSaveBoardTransition', true); });
+
+        var btnPwdSave = $('#btnSaveEventPwdSettings');
+        if (btnPwdSave) btnPwdSave.addEventListener('click', function(){ setButtonDirty('#btnSaveEventPwdSettings', false); });
+        var btnRotSave = $('#btnSaveTokenRotate');
+        if (btnRotSave) btnRotSave.addEventListener('click', function(){ setButtonDirty('#btnSaveTokenRotate', false); });
+        var btnBoardSave = $('#btnSaveBoardTransition');
+        if (btnBoardSave) btnBoardSave.addEventListener('click', function(){ setButtonDirty('#btnSaveBoardTransition', false); });
+      }
+
       syncTokenRotateCustomVisibility();
 
       (async () => {
         initMobileTabs();
+        initOptionAffordances();
         await loadBoardTransitionDefaultUi();
         const eventsOk = await loadEvents();
         updateAdminEventOpenUi();
         syncEventPasswordSettingsUi();
+        syncPasswordSwitchDependencies();
+        setButtonDirty('#btnSaveEventPwdSettings', false);
+        setButtonDirty('#btnSaveTokenRotate', false);
+        setButtonDirty('#btnSaveBoardTransition', false);
         if (eventsOk) {
           setToast('管理頁就緒', { error: false });
         }
